@@ -35,7 +35,7 @@ export function NewsletterForm({
           Thank you. You&rsquo;re in!
         </div>
       ) : (
-        <Form method="post" action={action} preventScrollReset className="flex flex-wrap gap-2.5">
+        <Form method="post" action={action} preventScrollReset className="flex gap-2.5">
           <input
             type="text"
             name="company"
@@ -50,12 +50,12 @@ export function NewsletterForm({
             required
             placeholder="your@email.com"
             aria-label="Email address"
-            className="h-auto min-w-0 flex-1 basis-60 rounded-[2px] border-input bg-white/55 px-4 py-3.5 text-base placeholder:text-foreground/65 focus-visible:border-foreground focus-visible:ring-0"
+            className="h-auto min-w-0 flex-1 rounded-[2px] border-input bg-white/55 px-4 py-3.5 text-base placeholder:text-foreground/65 focus-visible:border-foreground focus-visible:ring-0"
           />
           <Button
             type="submit"
             disabled={submitting}
-            className="h-auto flex-none rounded-[2px] bg-primary px-7 py-3.5 text-base font-medium text-primary-foreground hover:bg-accent hover:text-foreground"
+            className="h-auto flex-none rounded-[2px] bg-primary px-5 py-3.5 sm:px-7 text-base font-medium text-primary-foreground hover:bg-accent hover:text-foreground"
           >
             Join us
           </Button>

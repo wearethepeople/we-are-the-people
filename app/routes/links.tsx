@@ -61,7 +61,9 @@ export default function Links({ actionData }: Route.ComponentProps) {
           >
             @wrtp.us
           </a>
-          <p className="m-0 text-pretty text-[17px] leading-[1.5]">
+          {/* Full width and no text-wrap: pretty. As a shrink-to-fit flex item
+              with pretty wrapping, Safari on iOS broke the first line early. */}
+          <p className="m-0 w-full text-[17px] leading-[1.5]">
             A nonpartisan civic identity project.
             <br />
             We begin together. Before labels.
@@ -69,18 +71,21 @@ export default function Links({ actionData }: Route.ComponentProps) {
         </header>
 
         <main className="flex flex-col gap-10">
-          <nav aria-label="Pinned" className="grid grid-cols-2 gap-2">
-            {PINNED.map((link, i) => (
+          {/* One tile per row: two-up tiles are ~136px inside on a 375px
+              phone, too narrow for "whatsyourtake.us" plus its arrow. */}
+          <nav aria-label="Pinned" className="flex flex-col gap-2">
+            {PINNED.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "flex min-h-32 flex-col justify-between gap-4 rounded-[2px] p-4 no-underline transition-opacity hover:opacity-90",
+                  "flex min-h-26 flex-col justify-between gap-4 rounded-[2px] p-4 no-underline transition-opacity hover:opacity-90",
                   TONE[link.tone],
-                  i === 0 && "col-span-2 min-h-26",
                 )}
               >
-                <span className="text-[15px] leading-[1.35] font-medium">{link.name}</span>
+                <span className="text-balance text-[15px] leading-[1.35] font-medium">
+                  {link.name}
+                </span>
                 <span className="flex items-end justify-between gap-2 text-base font-medium">
                   {link.domain}
                   <ArrowUpRight aria-hidden="true" className="size-5 shrink-0" />

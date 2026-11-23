@@ -25,7 +25,7 @@ export function SiteFooter() {
         {/* Same as whatsyourtake.us: each link carries its own padding so the
             tap targets are ~42px and sit apart; the negative margins cancel
             that padding so the row still lines up with the text above it. */}
-        <div className="-mb-3 flex items-center gap-3">
+        <div className="-mb-3 flex items-center">
           <a
             href="https://www.instagram.com/wrtp.us/"
             target="_blank"
@@ -33,7 +33,7 @@ export function SiteFooter() {
             aria-label="Instagram: @wrtp.us"
             className="-ml-3 p-3 text-foreground/70 hover:text-accent"
           >
-            <InstagramIcon className="size-[18px]" />
+            <InstagramIcon className="size-4" />
           </a>
           <a
             href="mailto:info@wearethepeople.us"
