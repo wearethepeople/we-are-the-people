@@ -1,13 +1,9 @@
-import { useEffect } from "react";
-import { Form, useNavigation } from "react-router";
-import { z } from "zod";
+import { NewsletterForm } from "~/components/newsletter-form";
 import { SiteFooter } from "~/components/site-footer";
 import { SiteHeader } from "~/components/site-header";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { OrangeUnderline } from "~/components/visual-grammar";
-import { checkRateLimit, getClientIp } from "~/newsletter/rate-limit.server";
-import { subscribe } from "~/newsletter/subscribe.server";
+import { handleNewsletterSignup } from "~/newsletter/signup-action.server";
 import { SITE_ORIGIN } from "~/lib/seo";
 import type { Route } from "./+types/home";
 
@@ -64,32 +60,8 @@ export function meta() {
   ];
 }
 
-const emailSchema = z.string().email();
-
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-
-  if (formData.get("company")) {
-    return { ok: true };
-  }
-
-  if (!checkRateLimit(getClientIp(request))) {
-    return { ok: false, error: "That's a lot of signups at once. Try again in a few minutes." };
-  }
-
-  const result = emailSchema.safeParse(formData.get("email"));
-
-  if (!result.success) {
-    return { ok: false, error: "Enter a valid email address." };
-  }
-
-  try {
-    await subscribe(result.data);
-    return { ok: true };
-  } catch (error) {
-    console.error(error);
-    return { ok: false, error: "Something went wrong. Please try again." };
-  }
+export function action({ request }: Route.ActionArgs) {
+  return handleNewsletterSignup(request);
 }
 
 const PROJECTS = [
@@ -108,16 +80,6 @@ const PROJECTS = [
 ];
 
 export default function Home({ actionData }: Route.ComponentProps) {
-  const navigation = useNavigation();
-  const submitting = navigation.state === "submitting";
-  const submitted = actionData?.ok === true;
-
-  useEffect(() => {
-    if (submitted) {
-      document.getElementById("newsletter-success")?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [submitted]);
-
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-6 text-foreground">
       <div className="flex w-full max-w-160 flex-col">
@@ -170,50 +132,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
               noise, no spin.
             </p>
 
-            {submitted ? (
-              <div
-                className="rounded-[2px] border border-input bg-white/40 px-5 py-[18px] text-base leading-normal"
-                id="newsletter-success"
-              >
-                Thank you. You&rsquo;re in!
-              </div>
-            ) : (
-              <Form
-                method="post"
-                action="?index"
-                preventScrollReset
-                className="flex flex-wrap gap-2.5"
-              >
-                <input
-                  type="text"
-                  name="company"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="absolute left-[-9999px] h-0 w-0 opacity-0"
-                />
-                <Input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="your@email.com"
-                  aria-label="Email address"
-                  className="h-auto min-w-0 flex-1 basis-60 rounded-[2px] border-input bg-white/55 px-4 py-3.5 text-base placeholder:text-foreground/65 focus-visible:border-foreground focus-visible:ring-0"
-                />
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="h-auto flex-none rounded-[2px] bg-primary px-7 py-3.5 text-base font-medium text-primary-foreground hover:bg-accent hover:text-foreground"
-                >
-                  Join us
-                </Button>
-              </Form>
-            )}
-            {actionData?.ok === false && (
-              <div className="mt-3 rounded-[2px] border border-input bg-white/40 px-5 py-[18px] text-base leading-normal">
-                {actionData.error}
-              </div>
-            )}
+            <NewsletterForm actionData={actionData} action="?index" />
           </section>
         </main>
 
